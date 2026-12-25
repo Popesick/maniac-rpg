@@ -3,7 +3,7 @@
 Retro-RPG im Browser (Draufsicht, 16×16-Sprites, NES/EGA-Look) über die Suche nach dem Spiel, das im Forum seit Jahren „bald“ kommt. Kein Soundtrack, nur Effekte und Gebrabbel.
 
 ## Spielen
-**Online:** https://claude.ai/artifact/RzEGYwQodnsunk4Dw5mBC5
+**Online:** https://popesick.github.io/maniac-rpg/ (auch als [Claude-Artifact](https://claude.ai/artifact/RzEGYwQodnsunk4Dw5mBC5); Spielstände gelten je Seite und lassen sich per Code übertragen)
 
 Oder lokal: `index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten, kein Internet nötig. Spielstände liegen im Browser (localStorage).
 
@@ -46,3 +46,6 @@ node test/durchspielen.mjs bonus      # nur der Bonus-Dungeon
 node test/bedienung.mjs /tmp/bilder   # echte Tasten, Bilder von Karten und Bossen
 ```
 Die Tests nutzen das installierte Chrome (anderer Pfad: `CHROME=...`).
+
+## Lizenz
+[MIT](LICENSE)

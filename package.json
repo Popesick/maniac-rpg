@@ -2,6 +2,7 @@
   "name": "maniac-rpg",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": { "test": "node test/durchspielen.mjs alles", "test:haupt": "node test/durchspielen.mjs haupt" },
   "devDependencies": { "playwright-core": "1.66.1" }
