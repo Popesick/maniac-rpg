@@ -208,6 +208,12 @@ async function bossAct(k) {
   if (b.pre && !await b.pre()) return; if (!await fight([], { boss: k })) return; for (const t of b.end) await say({ n: BOSS[k].n, spr: NPC_BOSS[k], v: BOSS[k].v }, t); await loot(b.loot); const n = has('teil'); await say(null, `~Seite ${n} von 5~ des Designdokuments! ` + ['', 'Darauf: „Kapitel 1: Ein Newbie betritt das Forum.“ ...Seltsam.', 'Darauf: „Der Held tauscht sich durch einen Urwald.“ ...Moment mal.', 'Darauf: „Idee: Cheatcode-Tür??“ und ein Kaffeefleck.', 'Darauf: „Tesla-Gag. Vielleicht zu viel?“ Durchgestrichen. Wieder hingeschrieben.', 'Darauf: „Letzter Kampf gegen sich selbst / Nebel / Metapher, später klären.“'][n]); for (const p in S.mem) refill(p); mg(b.next); autosave();
 }
 /* ---------- Interaktion ---------- */
+// Easter Egg: 59-mal in den Brunnen schauen (Startaccount 59979)
+ACT.brunnen = async e => {
+  if (has('klick')) return say(null, 'Der Brunnen hat dir schon alles gegeben, was er hatte. Also nichts.'); const n = S.f.brunnen = (S.f.brunnen || 0) + 1;
+  if (n < 59) return say(null, { 10: 'Der Brunnen. Zum zehnten Mal. Er fühlt sich langsam beobachtet.', 25: 'Es ist immer noch derselbe Brunnen. Hast du keine Quest?', 40: 'Der Brunnen plätschert jetzt demonstrativ in die andere Richtung.', 50: 'Fünfzigmal. Im Forum wärst du dafür wegen Spam gesperrt worden.', 58: 'Der Brunnen seufzt. „Na schön. EINMAL noch.“' }[n] || e.txt);
+  sfx('quest'); G.shake = 20; await say(null, 'Der Brunnen blubbert! Das Wasser teilt sich! Licht bricht hervor! Aus der Tiefe steigt empor...'); await loot('klick'); await say(null, '59 Mal geklickt. Für einen Klick. Einen nassen. Er ist vollkommen nutzlos. Herzlichen Glückwunsch.'); autosave();
+};
 async function interact(e) {
   if (e.k === 'link') { const o = linkOpen(e); if (o !== true) { sfx('no'); await say(null, o); World.dir = World.dir; return; } if (e.act) return ACT[e.act](e); await go(e.to[0], e.to[1]); if (MAPS[S.map].enter) await MAPS[S.map].enter(); const b = BANTER[S.map]; if (b && !F('b_' + S.map)) { const k = S.party.filter(p => b[p]); if (k.length) { S.f['b_' + S.map] = 1; await wait(20); for (const p of k.sort(() => Math.random() - .5).slice(0, 2)) await say(p, b[p]); } } return; }
   if (e.k === 'chest') { const f = 't_' + S.map + e.id; if (F(f)) return; S.f[f] = 1; S.f.nt = (S.f.nt || 0) + 1; if (e.foe && !await fight(e.foe, { lv: e.lv, noflee: 1 })) { delete S.f[f]; return; } await loot(e.loot); if (e.txt) await say(null, e.txt); return; }

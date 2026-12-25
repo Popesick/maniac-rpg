@@ -24,6 +24,7 @@ const IT = {
   tv8k: { n: '8K-TV', d: 'Teuer. Sinnlos. Zeigt dieses Spiel in 320x240, aber gestochen scharf.', p: 8888, key: 1 },
   karte: { n: 'Quizkarte', d: 'Drei davon ergeben eine Anmeldung zum Pubquiz.', key: 1 }, uhr: { n: 'Goldene Kuckucksuhr', d: 'Schweizer Wertanlage. Ruft jede Stunde „Rendite!“', key: 1 },
   kondi: { n: 'Kondensator 47µF', d: 'Klein, rund, unersetzlich.', key: 1 }, overlay: { n: 'Vectrex-Overlay', d: 'Eine bunte Plastikfolie. Sammler weinen beim Anblick.', key: 1 },
+  klick: { n: 'Nasser Klick', d: 'Aus dem Brunnen gefischt. Kann nichts, bringt nichts, tropft.', key: 1 },
   bun: { n: 'Brioche-Bun', d: 'Weich wie ein Kompromiss.', key: 1 }, patty: { n: 'Patty (dry aged)', d: 'Länger gereift als jeder Ankündigungsthread.', key: 1 }, sosse: { n: 'Geheime Soße', d: 'Im Cheat-Menü freigeschaltet.', key: 1 },
   album: { n: 'Babymetal-Album', d: 'Das neue. Es vibriert leicht.', key: 1 }, trailer: { n: 'Verlorener Trailer', d: '„In a world...“ Mehr ist nicht erhalten.', key: 1 },
   teil: { n: 'Seite des Designdokuments', d: 'Eine von fünf. Kaffeeflecken inklusive.', key: 1 }, spaten: { n: 'Necro-Tastatur', d: 'Belebt alte Threads. Erlaubt ist das nicht.', key: 1 }, captcha: { n: 'Captcha-Siegel', d: 'Amtlich bestätigt: kein Roboter.', key: 1 },
