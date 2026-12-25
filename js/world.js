@@ -4,6 +4,7 @@ const MAPS = {}; const built = {};
 const DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 function buildMap(id) {
   if (built[id]) return built[id];
+  if (MAPS[id].fp) return built[id] = buildFp(id);
   const d = MAPS[id], w = d.w, h = d.h, r = mulberry(d.seed || hash(id)), N = w * h, m = { id, d, w, h, g: new Array(N).fill(d.gr), o: new Array(N).fill(null), dc: new Array(N).fill(null), v: new Uint8Array(N) };
   for (let i = 0; i < N; i++) m.v[i] = r() * 8 | 0;
   const at = (x, y) => y * w + x, inn = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1;
@@ -48,7 +49,7 @@ const World = {
   load(id, pt) {
     const m = this.m = buildMap(id); S.map = id;
     if (pt) { const e = typeof pt === 'string' ? m.ents.find(e => e.id === pt) || { x: m.d.P[pt][0], y: m.d.P[pt][1] } : { x: pt[0], y: pt[1] }; this.x = e.x; this.y = e.y; }
-    S.x = this.x; S.y = this.y; this.t = 0; this.trail = Array(6).fill([this.x, this.y, this.dir]); this.refresh();
+    S.x = this.x; S.y = this.y; this.t = 0; this.trail = Array(6).fill([this.x, this.y, this.dir]); this.refresh(); if (m.d.fp) FP.enter(!!pt);
     if (!S.enc || S.enc < 6) S.enc = 12;
     this.banner = { t: G.tick + 130, n: m.d.n };
   },
@@ -57,16 +58,19 @@ const World = {
   solid(e) { return e.k !== 'link' && !e.touch; },
   free(x, y, ignoreEnts) { const m = this.m; if (x < 0 || y < 0 || x >= m.w || y >= m.h || m.o[y * m.w + x]) return false; if (ignoreEnts) return true; const e = this.entAt(x, y); return !e || !this.solid(e); },
   update() {
+    if (!this.m) return;
     if (this.t > 0) { this.t--; if (this.t === 0) this.arrive(); if (this.t > 0 || G.busy) return; }
     if (hit('back')) { run(() => mainMenu()); return; }
     if (hit('map')) { run(() => mapScreen()); return; }
     if (hit('log')) { run(() => questScreen()); return; }
     if (hit('ok')) { const [dx, dy] = DIR[this.dir], e = this.entAt(this.x + dx, this.y + dy); if (e) { this.use(e); return; } }
+    if (this.m.d.fp) { FP.input(); return; }
     let best = null; for (const k in DIR) if (held[k] && (!best || held[k] > held[best])) best = k; for (const k in DIR) if (hit(k)) best = best || k;
     if (best) this.step(best);
   },
   step(k) {
     this.dir = k; const [dx, dy] = DIR[k], x = this.x + dx, y = this.y + dy;
+    if (this.m.d.fp) { if (!this.free(x, y)) return false; FP.walk(x, y, 1); return true; }
     if (!this.free(x, y)) { if (!this.bt || G.tick - this.bt > 22) { this.bt = G.tick; sfx('bump'); } return false; }
     this.trail.unshift([this.x, this.y, k]); this.trail.length = 6; this.x = x; this.y = y;
     this.len = (held.run ? 5 : 8) + (S.inv.amboss > 2 ? 1 : 0); this.t = this.len; this.steps++;
@@ -91,6 +95,7 @@ const World = {
     const out = []; for (const o of objectives()) { if (!o.at) continue; const e = o.at[0] === this.m.id ? this.ents.find(e => e.id === o.at[1]) : this.route(o.at[0]); if (e && !out.some(q => q.e === e)) out.push({ e, main: o.main }); } return out;
   },
   draw() {
+    if (this.m.d.fp) return FP.draw();
     const m = this.m, f = this.t / this.len, [dx, dy] = DIR[this.dir], hx = this.x * T - dx * f * T, hy = this.y * T - dy * f * T;
     let ox = Math.round(hx - W / 2 + 8), oy = Math.round(hy - H / 2 + 8);
     ox = m.w * T <= W ? -((W - m.w * T) >> 1) : clamp(ox, 0, m.w * T - W); oy = m.h * T <= H ? -((H - m.h * T) >> 1) : clamp(oy, 0, m.h * T - H);
@@ -113,11 +118,12 @@ const World = {
     if (this.banner && this.banner.t > G.tick && !G.layers.length) { const n = this.banner.n, w = tlen(n) * 6 + 24; dosBox((W - w) >> 1, 20, w, 22); ctext(n, 27, C.w); }
   },
   drawEnt(e, x, y) {
-    let im; if (e.k === 'npc') im = charFrame(NPC[e.who || e.id].spr, e.dir, 0); else if (e.k === 'chest') im = art(S.f['t_' + this.m.id + e.id] ? 'truheauf' : 'truhe'); else if (e.k === 'save') im = art('marke'); else if (e.k === 'sign') im = art('schild'); else if (e.k === 'link') { if (e.door) { rect(x + 2, y, 12, 16, C.e); rect(x + 3, y + 1, 10, 15, C.k); rect(x + 10, y + 8, 2, 2, C.y); return; } im = art(linkOpen(e) === true ? 'link' : 'link|B=r,C=R,b=d'); }
+    let im; if (e.k === 'npc') im = charFrame(NPC[e.who || e.id].spr, e.dir, 0); else if (e.k === 'chest') im = art(S.f['t_' + this.m.id + e.id] ? 'truheauf' : 'truhe'); else if (e.k === 'save') im = art('marke'); else if (e.k === 'sign') im = art('schild'); else if (e.k === 'link') { if (e.art) im = art(e.art); else if (e.door) { rect(x + 2, y, 12, 16, C.e); rect(x + 3, y + 1, 10, 15, C.k); rect(x + 10, y + 8, 2, 2, C.y); return; } else im = art(linkOpen(e) === true ? 'link' : 'link|B=r,C=R,b=d'); }
     else im = e.spr ? charFrame(e.spr, e.dir, 0) : art(typeof e.art === 'function' ? e.art() : e.art);
     if (im.width > 16) cx.drawImage(im, x - 8, y - 16, 32, 32); else if (e.big) cx.drawImage(im, x - 8, y - 16, 32, 32); else cx.drawImage(im, x, y - (e.k === 'npc' ? 2 : 0));
   }
 };
+function entImg(e) { if (e.k === 'npc') return charFrame(NPC[e.who || e.id].spr, 'down', 0); if (e.k === 'chest') return art(F('t_' + S.map + e.id) ? 'truheauf' : 'truhe'); if (e.k === 'save') return art('marke'); if (e.k === 'sign') return art('schild'); return e.spr ? charFrame(e.spr, 'down', 0) : art(typeof e.art === 'function' ? e.art() : e.art); }
 const linkOpen = e => e.need ? e.need() : true;
 async function go(map, pt, snd = 'door') { sfx(snd); await fade(1); World.load(map, pt); if (S.f['v_' + map] === undefined) { S.f['v_' + map] = 1; } autosave(); await fade(0); }
 async function fade(out) { const L = push({ a: 0, draw() { const n = Math.round(this.a * 8); for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) rect(x + 8 - n, y + 8 - n, n * 2, n * 2, C.k); } }); for (let i = 0; i <= 8; i++) { L.a = out ? i / 8 : 1 - i / 8; await wait(2); } if (out) { G.fadeL && drop(G.fadeL); G.fadeL = L; } else { drop(L); if (G.fadeL) { drop(G.fadeL); G.fadeL = null; } } }

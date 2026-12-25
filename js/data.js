@@ -53,7 +53,7 @@ const SK = {
   orakel: { n: 'Google-Orakel', mp: 3, tgt: 'all', sp: 'orakel', fx: [['soft', 3, 1]], d: 'Enthüllt Schwächen aller Gegner, DF-.', l: ['Ich hab das kurz gegoogelt.', 'Die KI sagt, du bist schwach gegen...'] },
   quelle: { n: 'Quelle: Wikipedia', mp: 5, ty: 'fakt', pow: 1.75, tgt: 'one', d: 'Belegt. Mit Fußnote.', l: ['Siehe Abschnitt „Kontroversen“.'] },
   ki: { n: 'KI-Zusammenfassung', mp: 13, ty: 'tech', pow: 1.35, tgt: 'all', sp: 'ki', d: 'Trifft alle. Kann halluzinieren.', l: ['Hier sind fünf Gründe, warum du verlierst:'] },
-  aktuell: { n: 'Genau genommen...', mp: 11, ty: 'fakt', pow: 2.2, tgt: 'one', fx: [['nt', 2, .8]], d: 'Klugscheißerei, die sprachlos macht.', l: ['Genau genommen ist das ja falsch.'] },
+  aktuell: { n: 'Genau genommen...', mp: 11, ty: 'fakt', pow: 2.2, tgt: 'one', fx: [['nt', 2, .8]], d: 'Besserwissen, das sprachlos macht.', l: ['Genau genommen ist das ja falsch.'] },
   kreuz: { n: 'Veganer Kreuzzug', mp: 9, ty: 'gef', pow: 1.1, tgt: 'all', fx: [['down', 3, .7]], d: 'Moralische Wucht. Senkt Stärke.', l: ['Wisst ihr eigentlich, was in dem Burger ist?!'] },
   tofu: { n: 'Tofu teilen', mp: 6, tgt: 'ally', heal: 1.5, d: 'Heilt ein Mitglied. Ob es will oder nicht.', l: ['Schmeckt wie Hühnchen! Also: nach nichts.'] },
   regal: { n: 'Sammlerregal', mp: 10, ty: 'tech', pow: 1.9, tgt: 'lane', d: '43 Konsolen fallen auf eine ganze Reihe.', l: ['Vorsicht, das ist ein PAL-Modell!'] },
@@ -105,7 +105,7 @@ const MEM = {
   pfombo: { r: 'Stimmungskanone', m: [1, .8, 1.1, .95, 1.05, 1.2], sk: [['vibes', 1], ['giga', 2], ['umarmung', 9], ['sketch', 14]] },
   snatcher: { r: 'Affenexperte', m: [1.2, 1.2, .8, 1, .95, .8], sk: [['kong', 1], ['fasswurf', 4], ['brust', 8], ['immernoch', 14]] },
   edge: { r: 'Straight-Edge-Paladin', m: [1.1, 1, 1, 1.2, .9, 1], sk: [['kreuz', 1], ['tofu', 1], ['regal', 9], ['kante', 14]] },
-  fs: { r: 'Klugscheißer', m: [.85, .7, 1.35, .8, 1.1, 1.3], sk: [['orakel', 1], ['quelle', 1], ['ki', 8], ['aktuell', 14]] },
+  fs: { r: 'Google-Wizard', m: [.85, .7, 1.35, .8, 1.1, 1.3], sk: [['orakel', 1], ['quelle', 1], ['ki', 8], ['aktuell', 14]] },
   side: { r: 'Bastler', m: [1, 1, 1.1, 1, 1, 1], sk: [['loet', 1], ['repar', 1], ['modchip', 9], ['eigenbau', 15]] },
   derrick: { r: 'Redakteur', m: [1.25, 1.3, .7, 1.05, .85, .8], sk: [['bash', 1], ['wertung', 1], ['extra', 9], ['whopp', 14]] },
   bomber: { r: 'Urgestein', m: [1.45, 1.1, .8, 1.3, .7, .9], sk: [['gmuat', 1], ['krug', 1], ['brotzeit', 10], ['urgestein', 15]] },
@@ -157,11 +157,11 @@ const EN = {
   urkhadd: { n: 'Ur-KHADD', art: 'khadd|v=r,y=C,r=w', m: [5.5, 1.2, 1.1, 1, 1], weak: 'gef', res: 'meme', sk: [['khaddy', 2], ['khaddall', 2], ['hit', 1]], say: ['KHADD.', 'KHADD? KHADD!'], tag: 'boss', big: 1 },
   uralt: { n: 'Untoter Laberthread', art: 'zombie|d=v,N=R', m: [3.4, 1.1, 1.1, 1, .7], weak: 'meme', res: 'gef', sk: [['stoehn', 2], ['zitat', 2], ['hit', 1]], say: ['Seite 1 von 2.314.', 'Ich hab nicht alles gelesen, aber:'], tag: 'tot', big: 1 },
   minion: { n: 'Stammtisch-Zombie', art: 'zombie|d=n,g=l,N=y', m: [.55, .8, .7, .7, .6], weak: 'fakt', sk: [['hit', 1]], say: ['Hiiirn... oder Schnitzel...', 'Team „Quizly Bears“ meldet sich!'], tag: 'tot' },
-  golem: { n: 'Golem des Konsenses', art: 'golem', m: [2, 1.3, 1, 1.3, .8], sk: [['hit', 1]], say: ['SEHE ICH AUCH SO.', '+1', 'DEM IST NICHTS HINZUZUFÜGEN.'] }
+  golem: { n: 'Konsens-Golem', art: 'golem', m: [2, 1.3, 1, 1.3, .8], sk: [['hit', 1]], say: ['SEHE ICH AUCH SO.', '+1', 'DEM IST NICHTS HINZUZUFÜGEN.'] }
 };
 /* ---------- Zufallsbegegnungen je Karte ---------- */
 const ENC = {
-  dschungel: { lv: [1, 4], g: [['grussbot', 'grussbot'], ['troll'], ['pilz', 'grussbot'], ['unruhe'], ['troll', 'grussbot'], ['pilz', 'pilz', 'grussbot'], ['amboss']] },
+  dschungel: { lv: [1, 4], g: [['grussbot', 'grussbot'], ['troll'], ['pilz', 'grussbot'], ['unruhe'], ['troll', 'grussbot'], ['pilz', 'pilz', 'grussbot'], ['amboss'], ['konsolentroll']] },
   urwald: { lv: [4, 7], g: [['schnapp', 'grussbot'], ['schnapp', 'schnapp'], ['fake', 'troll'], ['amboss', 'schnapp'], ['pilz', 'pilz', 'troll'], ['scalper'], ['fake', 'fake']] },
   wueste: { lv: [7, 10], g: [['wurm'], ['scalper', 'spambot'], ['konsolentroll', 'konsolentroll'], ['popup', 'popup', 'popup'], ['wurm', 'spambot'], ['konsolentroll', 'popup'], ['goldamboss', 'popup']] },
   friedhof: { lv: [10, 12], g: [['zombie', 'zombie'], ['geist', 'zombie'], ['geist', 'geist', 'geist'], ['zombie', 'troll', 'troll'], ['goldamboss', 'geist']] },

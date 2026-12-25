@@ -73,6 +73,7 @@ const HALF = {
   golem: ['....yyyy', '...yOOOO', '...yOwkO', '...yOOOO', '.yyyyOkk', 'yOOyyyyy', 'yOyOOOwO', 'yOyOOwwO', 'yOyOOOwO', 'yOyOOOwO', '.yyOOwww', '..yyyyyy', '..yOOy..', '..yOOy..', '.yyOOy..', '.yyyyy..'],
   schnapp: ['........', '....yyyy', '...yoooo', '..yokkoo', '..yoooow', '..kkkkkk', '.kttttrr', 'kttttrrr', 'ktotttrr', 'ktottttt', 'ksotttww', '.kkttttw', '..kttttw', '..kttttt', '..kddkdd', '..kkkkkk'],
   nerd: ['....kkkk', '...koooo', '..koooRo', '..kossss', '..kkkkkk', '..kkCkks', '...kssss', '...kswws', '....ksss', '..kccccc', '.kccccwc', '.kcccwww', '.kskcccc', '...kdddd', '...kddk.', '...kkkk.'],
+  seaman: ['cccccccc', 'cBBBBBBB', 'cBBBBBBB', 'cBBBBBOO', 'cBBBOOss', 'cBBOssss', 'cBBOskks', 'cBBOssss', 'cBOOsssS', 'cBBOsssk', 'cBBBOsss', 'cBNBBOOO', 'cBNBBBOB', 'cttttttt', 'kkkkkkkk', '.kk.....'],
   // Objekte
   truhe: ['........', '........', '........', '..kkkkkk', '.koooooo', 'kooeeeee', 'kooooooo', 'kkkkkkky', 'kyoooykk', 'kyoooyky', 'kyoooyyy', 'kyoooooo', 'kyeeeeee', 'kkkkkkkk', '........', '........'],
   truheauf: ['..kkkkkk', '.keeeeee', 'keeeeeee', 'keDDDDDD', 'keDDDDDD', 'kkkkkkkk', 'kDDDDDDD', 'kkkkkkky', 'kyoooykk', 'kyoooooo', 'kyoooooo', 'kyoooooo', 'kyeeeeee', 'kkkkkkkk', '........', '........'],

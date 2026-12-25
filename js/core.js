@@ -39,8 +39,11 @@ function hit(k) { if (buf[k] && buf[k] > G.tick - 9) { buf[k] = 0; return true; 
 function rep(k) { if (hit(k)) return true; const h = held[k]; return !!h && G.tick - h > 18 && (G.tick - h) % 5 === 0; }
 function clearKeys() { for (const k in buf) buf[k] = 0; }
 addEventListener('keydown', e => {
+  if (e.altKey && e.code === 'Enter') { e.preventDefault(); if (!e.repeat) fullscreen(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/TEXTAREA|BUTTON/.test(e.target.tagName)) return;
   if (rawKey) { rawKey(e); e.preventDefault(); return; }
+  if (e.code === 'KeyF') { e.preventDefault(); if (!e.repeat) fullscreen(); return; }
   const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k);
 });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) release(k); });
@@ -96,11 +99,13 @@ function text(s, x, y, col = C.w, hi = C.y, max = 1e9, sc = 1) {
 }
 const tlen = s => { let n = 0; for (const c of String(s)) if (c !== '~') n++; return n; };
 const ctext = (s, y, col, sc = 1) => text(s, Math.round((W - tlen(s) * 6 * sc) / 2), y, col, C.y, 1e9, sc);
+// überlange Wörter: möglichst am Bindestrich trennen, sonst hart
+function chop(w, n) { const o = []; while (tlen(w) > n) { let i = w.lastIndexOf('-', n - 1) + 1; if (i < 2) i = n; o.push(w.slice(0, i)); w = w.slice(i); } if (w) o.push(w); return o; }
 function wrap(s, n) {
   const out = [];
   for (const para of fill(s).split('\n')) {
     let l = '';
-    for (const w of para.split(' ')) { if (l && tlen(l) + 1 + tlen(w) > n) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }
+    for (const w of para.split(' ').flatMap(w => tlen(w) > n ? chop(w, n) : w)) { if (l && tlen(l) + 1 + tlen(w) > n) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }
     out.push(l);
   }
   let open = false;
@@ -226,8 +231,8 @@ async function menu(items, o = {}) {
       if (rows < it.length) { if (rep('left')) cur = clamp(cur - rows, 0, it.length - 1); if (rep('right')) cur = clamp(cur + rows, 0, it.length - 1); }
       if (cur !== was) { sfx('move'); if (cur < off) off = cur; if (cur >= off + rows) off = cur - rows + 1; if (o.onmove) o.onmove(cur); }
       if (hit('ok')) { if (it[cur].dis) { sfx('no'); if (typeof it[cur].dis === 'string') toast(it[cur].dis); continue; } sfx('ok'); return cur; }
-      if (hit('back') && o.cancel !== false) { sfx('back'); return -1; }
+      if ((hit('back') || (o.close && hit(o.close))) && o.cancel !== false) { sfx('back'); return -1; }
     }
   } finally { drop(L); }
 }
-async function pause() { for (;;) { await frame(); if (hit('ok') || hit('back')) return; } }
+async function pause(key) { for (;;) { await frame(); if (hit('ok') || hit('back') || (key && hit(key))) return; } }
