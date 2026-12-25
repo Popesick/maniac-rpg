@@ -31,6 +31,7 @@ function run(fn) {
 /* ---------- Eingabe ---------- */
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Enter: 'ok', Space: 'ok', KeyZ: 'ok', KeyY: 'ok', KeyE: 'ok', NumpadEnter: 'ok', Escape: 'back', KeyX: 'back', Backspace: 'back', KeyM: 'map', KeyQ: 'log', ShiftLeft: 'run', ShiftRight: 'run' };
+const GROB = matchMedia('(pointer:coarse)').matches; // Handy/Tablet: Fingerbedienung, siehe touch.js
 const buf = {}, held = {};
 let rawKey = null; // für Texteingabe
 function press(k) { if (!held[k]) { held[k] = G.tick + 1; buf[k] = G.tick + 1; } Snd.unlock(); }
@@ -48,11 +49,6 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) release(k); });
 addEventListener('blur', () => { for (const k in held) held[k] = 0; });
-document.querySelectorAll('#pad button').forEach(b => {
-  const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); press(k); });
-  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => release(k));
-});
 cv.addEventListener('pointerdown', () => { press('ok'); setTimeout(() => release('ok'), 60); });
 const padWas = {};
 function pollPad() {

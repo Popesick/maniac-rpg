@@ -15,7 +15,7 @@ Oder lokal: `index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten, 
 | M / Q | Karte / Questlog |
 | F oder Alt+Enter | Vollbild (ganzzahlig vergrößert, auf 8K 18-fach) |
 
-Gamepad und Touch-Knöpfe gehen auch. Im Bonus-Dungeon: links/rechts drehen, hoch vorwärts, runter zurück.
+Gamepad geht auch. Am Handy liegen halbdurchsichtige Tasten über dem Bild. Das Zahnrad öffnet Vollbild, „Tasten anordnen“ (verschieben, Größe, Deckkraft, getrennt für Hoch- und Querformat) und „Als App installieren“ (läuft dann auch offline). Im Bonus-Dungeon: links/rechts drehen, hoch vorwärts, runter zurück.
 
 Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei Ebenen in 3D-Ansicht. Ältere Spielstände funktionieren weiter. Unter Optionen → „Spielstand übertragen“ gibt es den Stand als Code zum Kopieren und Einlesen.
 
@@ -33,6 +33,8 @@ Nach dem Abspann öffnet sich am Brunnen der Startseite das Politik-Forum: drei 
 | `js/maps.js` | Kartendefinitionen, Schilder, Truhen |
 | `js/politik.js` | Bonus-Kapitel Politik-Forum: Gegner, Karten, Quest, Texte |
 | `js/main.js` | Titel, Menüs, Laden, Speichern |
+| `js/touch.js` | Tasten am Handy, Installation als App |
+| `sw.js`, `manifest.webmanifest`, `icons/` | App (PWA) und Offline-Betrieb. Neue Dateien in `sw.js` eintragen |
 
 In Texten: `~Wort~` hebt hervor, `{name}` ist der Spielername, `{er/sie/es}` richtet sich nach der Figur.
 
