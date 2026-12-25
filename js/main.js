@@ -63,6 +63,17 @@ async function mapScreen() {
 async function options() {
   let st = 0; for (;;) { const o = G.opt, i = await menu([{ t: 'Lautstärke', r: o.vol + '/10' }, { t: 'Texttempo', r: ['langsam', 'normal', 'schnell'][o.text - 1] }, { t: 'Kampftempo', r: ({ 1: 'normal', 1.5: 'flott', 2.5: 'rasend' })[o.speed] }, { t: 'Röhren-Effekt', r: o.crt ? 'an' : 'aus' }, { t: 'Vollbild (Taste F)', r: isFull() ? 'an' : 'aus' }, 'Laden', 'Spielstand übertragen', 'Zum Titel', 'Zurück'], { title: 'Optionen', start: st, w: 220 }); if (i < 0 || i === 8) return false; st = i; if (i === 0) { o.vol = (o.vol + 2) % 12; sfx('item'); } if (i === 1) o.text = o.text % 3 + 1; if (i === 2) o.speed = { 1: 1.5, 1.5: 2.5, 2.5: 1 }[o.speed]; if (i === 3) { o.crt ^= 1; size(); } if (i === 4) await fullscreen(); store.set('opt', JSON.stringify(o)); if (i === 5 && await loadMenu()) return true; if (i === 6 && await transfer()) return true; if (i === 7) { autosave(); G.mode = 'title'; run(title); return true; } }
 }
+/* ---------- Cheat-Menü (Easter Egg, siehe Code in core.js). Natürlich funktioniert keiner. ---------- */
+async function cheatMenu() {
+  sfx('level'); const an = {}, L = ['Unendlich Klicks', '10000 Erfahrungspunkte', 'Unendlich Bandbreite', 'Alle Begleiter freischalten', 'Gegner haben nur 1 Nerv', 'Alle Ausrüstungen freischalten']; let st = 0;
+  for (;;) {
+    const i = await menu([...L.map((t, i) => ({ t, r: an[i] ? '[X]' : '[ ]' })), { t: 'CHEATS AKTIVIEREN', c: C.N }, 'Zurück'], { title: 'CHEAT-MENÜ', start: st, w: 244, col: C.r }); if (i < 0 || i === 7) return; st = i; if (i < 6) { an[i] = !an[i]; sfx('item'); continue; }
+    if (!Object.values(an).some(Boolean)) { sfx('no'); toast('Kein Cheat ausgewählt. Wie ehrlich!'); continue; } break;
+  }
+  const t0 = G.tick, B1 = push({ draw() { const p = Math.min(1, (G.tick - t0) / 110); dosBox(60, 98, 200, 44, 'Cheats werden aktiviert'); rect(76, 116, 168, 10, C.k); rect(76, 116, Math.round(168 * p * p * .99), 10, C.N); } }); await wait(115); drop(B1); sfx('no'); G.shake = 14;
+  const Z = push({ draw() { rect(0, 0, W, H, C.b); for (let i = 0; i < 2; i++) { cx.strokeStyle = i ? C.y : C.w; cx.strokeRect(8.5 + i * 4, 8.5 + i * 4, W - 17 - i * 8, H - 17 - i * 8); } const a = art('leviathan'); cx.drawImage(a, 124, 34 + Math.round(Math.sin(G.tick / 14) * 3), 72, 72); ctext("Winners don't use cheats.", 130, C.w); ctext('Only Levi does.', 150, C.C); if (G.tick >> 5 & 1) ctext('Enter: ehrlich weiterspielen', 206, C.y); } });
+  await wait(30); clearKeys(); await pause(); drop(Z);
+}
 /* ---------- Spielstand als Text übertragen (anderes Gerät, Sicherung) ---------- */
 const encode = s => 'MFRPG1:' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s))));
 function decode(t) { try { const s = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '').replace(/^MFRPG1:/, '')), c => c.charCodeAt(0)))); return s && s.v === 1 && MAPS[s.map] && s.mem && s.mem.hero && s.q && s.f && Array.isArray(s.party) ? s : null; } catch { return null; } }
@@ -93,7 +104,7 @@ function typeName() { return new Promise(res => { let s = ''; const L = push({ d
 function drawTitle() {
   const t = G.tick; for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) cx.drawImage(ground(y < 6 ? 'nichts' : y < 8 ? 'wasser' : 'dschungel', (x * 5 + y * 3) % 8, t >> 5 & 1), x * 16, y * 16);
   for (let i = 0; i < 20; i++) cx.drawImage(art(i % 3 ? 'baum' : 'palme'), i * 17 - 6, 112 + (i % 2) * 5); cx.drawImage(art('vapor'), 238, 128 + Math.round(Math.sin(t / 40) * 4), 72, 72); cx.drawImage(logo(), 0, 12);
-  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = (t / 2 + 420 - i * 22) % 440 - 40; cx.drawImage(charFrame(s, 'right', 1 + ((t >> 3) + i) % 2), x, 214); }); text('v1.4  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
+  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = (t / 2 + 420 - i * 22) % 440 - 40; cx.drawImage(charFrame(s, 'right', 1 + ((t >> 3) + i) % 2), x, 214); }); text('v1.5  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
 }
 function render() {
   if (G.mode === 'world' && World.m) World.draw(); else if (G.mode === 'battle' && B) drawBattle(); else if (G.mode === 'title') drawTitle();

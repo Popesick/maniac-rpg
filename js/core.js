@@ -34,7 +34,12 @@ const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Arrow
 const GROB = matchMedia('(pointer:coarse)').matches; // Handy/Tablet: Fingerbedienung, siehe touch.js
 const buf = {}, held = {};
 let rawKey = null; // für Texteingabe
-function press(k) { if (!held[k]) { held[k] = G.tick + 1; buf[k] = G.tick + 1; } Snd.unlock(); }
+// Easter Egg: hoch hoch runter runter B A in der Spielwelt (B/A = zurück/bestätigen, am PC auch die Buchstabentasten)
+const Code = { soll: 'up up down down back ok', log: [], frei: false, warte: 0,
+  spur(k) { if (k === 'run') return; if (G.mode !== 'world' || G.busy) { this.log = []; return; } this.log.push([k, G.tick]); this.log = this.log.slice(-6); if (this.passt(6)) { this.frei = true; this.log = []; this.warte = 0; } },
+  passt(n) { const l = this.log.slice(-n); return l.length === n && G.tick - l[0][1] < 300 && l.map(x => x[0]).join(' ') === this.soll.split(' ').slice(0, n).join(' '); },
+  taste(c) { return c === 'KeyB' && this.passt(4) ? 'back' : c === 'KeyA' && this.passt(5) ? 'ok' : null; } };
+function press(k) { if (!held[k]) { Code.spur(k); held[k] = G.tick + 1; buf[k] = G.tick + 1; } Snd.unlock(); }
 function release(k) { held[k] = 0; }
 function hit(k) { if (buf[k] && buf[k] > G.tick - 9) { buf[k] = 0; return true; } return false; }
 function rep(k) { if (hit(k)) return true; const h = held[k]; return !!h && G.tick - h > 18 && (G.tick - h) % 5 === 0; }
@@ -45,6 +50,7 @@ addEventListener('keydown', e => {
   if (/TEXTAREA|BUTTON/.test(e.target.tagName)) return;
   if (rawKey) { rawKey(e); e.preventDefault(); return; }
   if (e.code === 'KeyF') { e.preventDefault(); if (!e.repeat) fullscreen(); return; }
+  const c = !e.repeat && Code.taste(e.code); if (c) { e.preventDefault(); press(c); release(c); return; }
   const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k);
 });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) release(k); });

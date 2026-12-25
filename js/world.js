@@ -59,8 +59,11 @@ const World = {
   free(x, y, ignoreEnts) { const m = this.m; if (x < 0 || y < 0 || x >= m.w || y >= m.h || m.o[y * m.w + x]) return false; if (ignoreEnts) return true; const e = this.entAt(x, y); return !e || !this.solid(e); },
   update() {
     if (!this.m) return;
+    if (Code.frei && !G.busy) { Code.frei = false; clearKeys(); run(cheatMenu); return; }
     if (this.t > 0) { this.t--; if (this.t === 0) this.arrive(); if (this.t > 0 || G.busy) return; }
-    if (hit('back')) { run(() => mainMenu()); return; }
+    // Nach hoch hoch runter runter B kurz auf das A warten, sonst normales Menü
+    if (Code.warte && G.tick >= Code.warte) { Code.warte = 0; run(() => mainMenu()); return; }
+    if (hit('back')) { if (Code.passt(5)) { Code.warte = G.tick + 50; return; } run(() => mainMenu()); return; }
     if (hit('map')) { run(() => mapScreen()); return; }
     if (hit('log')) { run(() => questScreen()); return; }
     if (hit('ok')) { const [dx, dy] = DIR[this.dir], e = this.entAt(this.x + dx, this.y + dy); if (e) { this.use(e); return; } }
