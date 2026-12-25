@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Maniac Forums RPG</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#aaa;overflow:hidden;font:14px monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#cv{image-rendering:pixelated;display:block;background:#000}
+#crt{position:absolute;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+#pad{display:none}
+@media (pointer:coarse){
+ #pad{display:block}
+ #pad button{position:fixed;width:58px;height:58px;border:2px solid #aaa;border-radius:10px;background:rgba(0,0,170,.45);color:#fff;font:bold 18px monospace;padding:0;touch-action:none}
+ #pad .r{border-radius:50%;background:rgba(170,0,0,.5)}
+}
+@media (pointer:coarse) and (orientation:portrait){#wrap{align-items:flex-start;padding-top:12px}}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="320" height="240" aria-label="Maniac Forums RPG, Spielfläche"></canvas><div id="crt"></div></div>
+<div id="pad">
+<button data-k="up" style="left:72px;bottom:136px">▲</button>
+<button data-k="left" style="left:10px;bottom:76px">◀</button>
+<button data-k="right" style="left:134px;bottom:76px">▶</button>
+<button data-k="down" style="left:72px;bottom:16px">▼</button>
+<button data-k="ok" class="r" style="right:14px;bottom:100px">A</button>
+<button data-k="back" class="r" style="right:82px;bottom:40px">B</button>
+<button data-k="map" style="right:14px;bottom:180px;font-size:12px">Karte</button>
+</div>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/npcs.js"></script>
+<script src="js/story.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
