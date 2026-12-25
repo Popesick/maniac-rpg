@@ -5,8 +5,10 @@ const save = slot => store.set(slot, JSON.stringify(S));
 function autosave() { if (S) save('auto'); }
 const peek = slot => { try { const s = JSON.parse(store.get(slot)); return s && s.v === 1 && MAPS[s.map] ? s : null; } catch { return null; } };
 const playTime = (s = S) => { const n = Math.floor(s.time / 3600); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') + ' h'; };
-function newState(name, sex) { S = { v: 1, name, sex, lv: 1, xp: 0, gold: 50, inv: {}, eqp: [], party: ['hero'], mem: { hero: { hp: 1, mp: 1, eq: { w: 'w0', a: 'a0', z: null } } }, f: {}, q: { main: 0 }, map: 'buero', x: 7, y: 7, enc: 20, bm: ['start', 'marke'], steps: 0, kills: {}, seen: {}, stat: {}, talk: {}, bounty: null, nextB: 150, time: 0 }; refill('hero'); }
-function resume(s) { S = s; World.x = S.x; World.y = S.y; World.load(S.map); G.mode = 'world'; if (S.f.ende && !S.f.polintro) run(async () => { await wait(30); await polIntro(); }); }
+function newState(name, sex) { S = { v: 1, name, sex, lv: 1, xp: 0, gold: 50, inv: {}, eqp: [], party: ['hero'], mem: { hero: { hp: 1, mp: 1, eq: { w: 'w0', a: 'a0', z: null } } }, f: {}, q: { main: 0 }, map: 'buero', x: 7, y: 7, enc: 20, bm: ['start', 'marke'], steps: 0, kills: {}, seen: {}, stat: {}, talk: {}, bounty: null, nextB: 150, time: 0 }; S.f.fein = 1; refill('hero'); }
+function resume(s) { S = s; World.x = S.x; World.y = S.y; World.load(S.map); G.mode = 'world'; const alt = !S.f.fein && S.lv >= FLV;
+  if (!S.f.fein) { if (S.lv > FLV) S.xp = 0; else if (S.lv === FLV) S.xp = Math.floor(S.xp / xpAlt(FLV) * xpFor(FLV)); for (const k in S.mem) { const q = stats(k), v = S.mem[k]; v.hp = Math.min(v.hp, q.hp); v.mp = Math.min(v.mp, q.mp); } S.f.fein = 1; } // Stände vor v1.2: Stufe 30 war schon die Eins
+  const pol = S.f.ende && !S.f.polintro; if (alt || pol) run(async () => { await wait(30); if (alt) { sfx('no'); await say(null, `Datenbank-Korrektur: Vor dir wurden erstaunlich viele ~Karteileichen~ gefunden. Deine Accountnummer lautet jetzt: ~${acct()}~. Bis zur Eins geht es ab hier in kleinen Schritten. Das Politik-Forum hilft. Also: schadet.`); autosave(); } if (pol) await polIntro(); }); }
 const slotText = s => { const d = peek(s); return d ? `#${(() => { const o = S; S = d; const a = acct(); S = o; return a; })()} ${d.name} St.${d.lv} ${playTime(d)}` : '--- leer ---'; };
 async function loadMenu() { const sl = ['auto', '1', '2', '3'], i = await menu(sl.map(s => ({ t: (s === 'auto' ? 'Auto: ' : s + ': ') + slotText(s), dis: !peek(s) && 'Hier ist nichts. Wie im Relaunch.' })), { title: 'Laden' }); if (i < 0) return false; resume(peek(sl[i])); return true; }
 async function saveMenu() { const i = await menu(['1', '2', '3'].map(s => s + ': ' + slotText(s)), { title: 'Speichern' }); if (i < 0) return; if (save(String(i + 1))) { sfx('save'); toast('Gespeichert. Diesmal wirklich.'); } else toast('Speichern blockiert der Browser leider.'); }
@@ -91,7 +93,7 @@ function typeName() { return new Promise(res => { let s = ''; const L = push({ d
 function drawTitle() {
   const t = G.tick; for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) cx.drawImage(ground(y < 6 ? 'nichts' : y < 8 ? 'wasser' : 'dschungel', (x * 5 + y * 3) % 8, t >> 5 & 1), x * 16, y * 16);
   for (let i = 0; i < 20; i++) cx.drawImage(art(i % 3 ? 'baum' : 'palme'), i * 17 - 6, 112 + (i % 2) * 5); cx.drawImage(art('vapor'), 238, 128 + Math.round(Math.sin(t / 40) * 4), 72, 72); cx.drawImage(logo(), 0, 12);
-  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = (t / 2 + 420 - i * 22) % 440 - 40; cx.drawImage(charFrame(s, 'right', 1 + ((t >> 3) + i) % 2), x, 214); }); text('v1.1  Kein Soundtrack. Versprochen.   F: Vollbild', 6, 231, C.g);
+  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = (t / 2 + 420 - i * 22) % 440 - 40; cx.drawImage(charFrame(s, 'right', 1 + ((t >> 3) + i) % 2), x, 214); }); text('v1.2  Kein Soundtrack. Versprochen.   F: Vollbild', 6, 231, C.g);
 }
 function render() {
   if (G.mode === 'world' && World.m) World.draw(); else if (G.mode === 'battle' && B) drawBattle(); else if (G.mode === 'title') drawTitle();

@@ -32,6 +32,7 @@ const PSK = {
   ichfrag: { n: '„Ich frag ja nur“', ty: 'gef', pow: 1.3, tgt: 'one', fx: [['soft', 3, .8]], l: ['Darf man das jetzt nicht mal mehr fragen?'] }, anonym: { n: 'Anonyme Reaktionen', ty: 'gef', pow: .8, tgt: 'all', fx: [['down', 3, .6], ['soft', 3, .4]], l: ['*47 Daumen runter. Alle von niemandem.*'] }, strohheer: { n: 'Strohmann-Armee', sp: 'minions', add: 'strohmini', tgt: 'self', l: ['Ach, IHR sagt also...!'] }, demuet: { n: 'Demütigung', ty: 'caps', pow: 1.9, tgt: 'one', mark: 'cross', l: ['Ich habe deinen Beitrag von 2009 gefunden. ALLE HERSCHAUEN!'] }, kontro: { n: 'Kontroverse', ty: 'fakt', pow: 1.35, tgt: 'all', mark: 'check', l: ['Entscheidet euch! Dafür oder dagegen! WOFÜR? EGAL!'] }, fuettern: { n: 'Gefüttert werden', tgt: 'self', heal: 2, fx: [['up', 3, 1]], l: ['Danke für die Aufmerksamkeit. Köstlich.'] }
 }; Object.assign(SK, PSK);
 SPECIAL.entgleisen = async u => { const l = B.party.map(p => [p.x, p.y]); for (let i = l.length - 1; i > 0; i--) { const j = rnd(i + 1); [l[i], l[j]] = [l[j], l[i]]; } B.party.forEach((p, i) => { [p.x, p.y] = l[i]; }); G.shake = 14; await msg('Die Diskussion entgleist! Alle stehen plötzlich woanders.'); };
+// hart: [Nerven, Schaden] als Faktor für alle Gegner einer Ebene (große Zwischenbosse bekommen nur 40% des Nerven-Aufschlags)
 const pe = (n, art, m, weak, res, sk, say, x = {}) => ({ n, art, m, weak, res, sk, say, tag: 'polit', ...x });
 Object.assign(EN, {
   sprit: pe('Spritpreis-Schreier', 'zapfs', [1.3, 1.15, 1.1, 1.1, 1], 'fakt', 'caps', [['tanken', 3], ['hit', 2]], ['Für das Geld kriegst du woanders ZWEI Kämpfe!', 'Früher hat ein Kampf eine Mark gekostet!', 'Ich fahr extra 40 Kilometer, um hier billiger zu verlieren.']),
@@ -57,15 +58,15 @@ Object.assign(EN, {
 });
 Object.assign(ENC, {
   politik1: { lv: [26, 28], g: [['sprit', 'akte'], ['zug'], ['zuckerl', 'zuckerl', 'sprit'], ['kessel', 'akte'], ['sprit', 'sprit'], ['zug', 'zuckerl'], ['kessel', 'zuckerl']] },
-  politik2: { lv: [28, 29], g: [['talk', 'umfrage'], ['influ', 'reakt', 'reakt'], ['lobby', 'lobby'], ['satire', 'influ'], ['reakt', 'reakt', 'reakt', 'reakt'], ['umfrage', 'umfrage', 'talk'], ['lobby', 'satire']] },
-  politik3: { lv: [29, 31], g: [['sofa', 'zollk'], ['stroh', 'stroh', 'stroh'], ['prophet', 'infekt'], ['echok', 'stroh'], ['infekt', 'infekt'], ['zollk', 'zollk', 'reakt'], ['sofa', 'prophet', 'echok']] }
+  politik2: { lv: [29, 31], hart: [2.7, 1.6], g: [['talk', 'umfrage'], ['influ', 'reakt', 'reakt'], ['lobby', 'lobby'], ['satire', 'influ'], ['reakt', 'reakt', 'reakt', 'reakt'], ['umfrage', 'umfrage', 'talk'], ['lobby', 'satire']] },
+  politik3: { lv: [31, 33], hart: [3.4, 1.9], g: [['sofa', 'zollk'], ['stroh', 'stroh', 'stroh'], ['prophet', 'infekt'], ['echok', 'stroh'], ['infekt', 'infekt'], ['zollk', 'zollk', 'reakt'], ['prophet', 'echok']] }
 });
 BT.polit = ['Debattenkultur', 'Der Lärm aus dem Politik-Forum hält mich wach. Bring %n von diesen Streithähnen zur Ruhe!'];
 Object.assign(EQ, {
   w8: { n: 'Kugelschreiber der Vernunft', s: 'w', st: 50, in: 46, d: 'Mächtiger als das Schwert. Und als der Caps Lock.' }, w9: { n: 'Megafon (leise gestellt)', s: 'w', st: 58, in: 40, d: 'Man hört dir zu, weil du NICHT schreist.' }, a7: { n: 'Dickeres Fell', s: 'a', df: 42, hp: 80, d: 'Handgegerbt in 1.463 Beiträgen.' }, a8: { n: 'Neutralitätsmantel', s: 'a', df: 50, hp: 110, d: 'Schweizer Fabrikat. Pascal ist neidisch.' },
   z9: { n: 'Quellenangabe', s: 'z', in: 20, tp: 6, imm: 'nt', d: 'Fußnote 1: Siehe Fußnote 2.' }, z10: { n: 'Ruhepuls 48', s: 'z', st: 14, df: 14, imm: 'burn', d: 'Kein Flame kann dich mehr entzünden.' }
 });
-BOSS.ober = { n: 'Namenloser Nutzer', form: 'DER NAMENLOSE OBERTROLL', art: 'ober', look: 1, lv: 29, hp: 21, st: 1.1, v: 80, weak: 'fakt', res: 'caps', formAt: 2, misg: MISG, lines: [
+BOSS.ober = { n: 'Namenloser Nutzer', form: 'DER NAMENLOSE OBERTROLL', art: 'ober', look: 1, lv: 29, hp: 21, st: 1.4, v: 80, weak: 'fakt', res: 'caps', formAt: 2, misg: MISG, lines: [
   ['...Du antwortest mir? DU ANTWORTEST MIR! Wie schön. Setz dich. Ich habe nur eine klitzekleine, völlig unschuldige Frage.', 'Einen Namen? Habe ich nicht. Accountnummer? ~Null~. Ich war vor dem ersten Beitrag da. Ich war der erste WIDERSPRUCH.'],
   { pre: ['Du bleibst ja SACHLICH. Das ist... ekelhaft.', 'Dann zeige ich dir, was tausend entgleiste Threads aus mir gemacht haben!'], post: ['ICH BIN DER LETZTE BEITRAG VOR DER SCHLIESSUNG! ICH BIN DAS „ABER“ NACH „ICH HAB JA NICHTS GEGEN“!'] },
   ['Links! Rechts! Oben! Unten! Mir ist EGAL, wer recht hat! Hauptsache, ihr STREITET!'], ['Warum... wirst du nicht... wütend?! Alle werden wütend! WERD! ENDLICH! WÜTEND!']],

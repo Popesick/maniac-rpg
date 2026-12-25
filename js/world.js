@@ -82,7 +82,7 @@ const World = {
     const c = ENC[this.m.id]; if (!c) return;
     if (--S.enc <= 0) { S.enc = 20 + rnd(24); let g = pick(c.g);
       if (S.f.talon) { const k = c.g.filter(q => !q.some(n => EN[n].tag === 'troll')); g = pick(k); }
-      run(async () => { await fight(g, { lv: Math.min(S.lv + 1, c.lv[0] + rnd(c.lv[1] - c.lv[0] + 1)) }); }); }
+      run(async () => { await fight(g, { lv: Math.min(Math.ceil(kraft()) + 1, c.lv[0] + rnd(c.lv[1] - c.lv[0] + 1)) }); }); }
   },
   use(e) { run(async () => { if (e.k === 'npc') { e.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[this.dir]; } await interact(e); if (this.m) this.refresh(); }); },
   // Weg zu einer anderen Karte: nächster Ausgang

@@ -111,11 +111,14 @@ const MEM = {
   bomber: { r: 'Urgestein', m: [1.45, 1.1, .8, 1.3, .7, .9], sk: [['gmuat', 1], ['krug', 1], ['brotzeit', 10], ['urgestein', 15]] },
   pez: { r: 'Vernunftmetaller', m: [1, 1, 1.2, .95, 1.1, 1.1], sk: [['shred', 1], ['argument', 1], ['meme', 9], ['zugabe', 14]] }
 };
-const MAXLV = 30;
-const xpFor = l => Math.round(22 * Math.pow(l, 1.75)); // für l -> l+1
-function acct() { if (!S) return 59979; const p = (S.lv - 1 + (S.lv >= MAXLV ? 0 : S.xp / xpFor(S.lv))) / (MAXLV - 1); return Math.max(1, Math.round(59979 * Math.pow(1 - p, 1.7))); }
+// Bis Stufe 29 sinkt die Accountnummer fließend auf 196, danach je Stufe ein fester Schritt: 10er, unter 50 5er, unter 10 1er
+const FEIN = []; for (let n = 190; n > 0; n -= n > 50 ? 10 : n > 10 ? 5 : 1) FEIN.push(n);
+const FLV = 29, MAXLV = FLV + FEIN.length;
+const xpAlt = l => Math.round(22 * Math.pow(l, 1.75)), xpFor = l => l < FLV ? xpAlt(l) : 2200 + 50 * (l - FLV); // für l -> l+1
+const kraft = () => S.lv <= FLV ? S.lv : FLV + (S.lv - FLV) * .2; // Kampfwerte wachsen in den Feinschritten nur langsam
+function acct() { if (!S) return 59979; if (S.lv > FLV) return FEIN[Math.min(S.lv, MAXLV) - FLV - 1]; const p = (S.lv - 1 + (S.lv === FLV ? 0 : S.xp / xpFor(S.lv))) / FLV; return Math.round(59979 * Math.pow(1 - p, 1.7)); }
 function stats(k) {
-  const m = MEM[k].m, L = S.lv, e = S.mem[k].eq, o = { hp: (38 + 15 * L) * m[0], st: (8 + 2.3 * L) * m[1], in: (8 + 2.3 * L) * m[2], df: (6 + 1.7 * L) * m[3], tp: (9 + .7 * L) * m[4], mp: (16 + 3.6 * L) * m[5] };
+  const m = MEM[k].m, L = kraft(), e = S.mem[k].eq, o = { hp: (38 + 15 * L) * m[0], st: (8 + 2.3 * L) * m[1], in: (8 + 2.3 * L) * m[2], df: (6 + 1.7 * L) * m[3], tp: (9 + .7 * L) * m[4], mp: (16 + 3.6 * L) * m[5] };
   for (const s of 'waz') if (e[s]) for (const q in EST) o[q] += EQ[e[s]][q] || 0;
   for (const q in o) o[q] = Math.round(o[q]); return o;
 }
