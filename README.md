@@ -3,7 +3,9 @@
 Retro-RPG im Browser (Draufsicht, 16×16-Sprites, NES/EGA-Look) über die Suche nach dem Spiel, das im Forum seit Jahren „bald“ kommt. Kein Soundtrack, nur Effekte und Gebrabbel.
 
 ## Spielen
-`index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten, kein Internet nötig. Spielstände liegen im Browser (localStorage).
+**Online:** https://claude.ai/artifact/RzEGYwQodnsunk4Dw5mBC5
+
+Oder lokal: `index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten, kein Internet nötig. Spielstände liegen im Browser (localStorage).
 
 | Taste | Wirkung |
 |---|---|
