@@ -1,4 +1,4 @@
-# Maniac Forums RPG
+# <img src="icons/favicon.svg" width="32" height="32" alt=""> Maniac Forums RPG
 
 Retro-RPG im Browser (Draufsicht, 16×16-Sprites, NES/EGA-Look) über die Suche nach dem Spiel, das im Forum seit Jahren „bald“ kommt. Kein Soundtrack, nur Effekte und Gebrabbel.
 

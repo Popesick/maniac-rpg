@@ -46,7 +46,7 @@ const Touch = {
   // App-Installation: nur auf der eigenen Webseite, nicht als Datei oder eingebettet (dort geht es nicht)
   pwa: (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window.self && 'serviceWorker' in navigator && !/claude/.test(location.hostname),
   app() {
-    if (!this.pwa) return; for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icons/icon-180.png'], ['icon', 'icons/icon-192.png']]) { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.append(l); }
+    if (!this.pwa) return; for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icons/icon-180.png']]) { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.append(l); }
     navigator.serviceWorker.register('sw.js').catch(() => {}); if (GROB) addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.prompt = e; });
   }
 };
