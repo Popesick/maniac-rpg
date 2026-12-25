@@ -5,7 +5,7 @@ const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(
 const hash = s => { let h = 7; for (const c of s) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return h; };
 function paint(rows, map = {}, mirror = false) {
   const n = rows[0].length, c = mk(mirror ? n * 2 : n, rows.length), q = c.getContext('2d');
-  rows.forEach((r, y) => { for (let x = 0; x < n; x++) { const ch = r[x]; if (!ch || ch === '.') continue; q.fillStyle = C[map[ch] || ch] || C.M; q.fillRect(x, y, 1, 1); if (mirror) q.fillRect(2 * n - 1 - x, y, 1, 1); } });
+  rows.forEach((r, y) => { for (let x = 0; x < n; x++) { const ch = r[x]; if (!ch || ch === '.') continue; const v = map[ch] || ch; q.fillStyle = C[v] || (v[0] === '#' ? v : C.M); q.fillRect(x, y, 1, 1); if (mirror) q.fillRect(2 * n - 1 - x, y, 1, 1); } });
   return c;
 }
 /* ---------- Figuren ---------- */
@@ -15,13 +15,22 @@ const BODY = {
   right: ['................', '.....kkkkkk.....', '....k111111k....', '...k11111111k...', '...k11111122k...', '...k11122222k...', '...k11222262k...', '...k112222222k..', '....k2222277k...', '....k333333k....', '...k33333333k...', '...k33322333k...', '...k33322333k...', '....k444444k....', '....k444444k....', '....k555555k....']
 };
 const WALK = { v1: ['....k44kk55k....', '....k55k.kk.....'], v2: ['....k55kk44k....', '.....kk.k55k....'], r1: ['...k444kk44k....', '...k55k..k55k...'], r2: ['....k4444k......', '.....k555k......'] };
+// Von Hand gezeichnete Figuren (statt Baukasten): spr: { eigen: 'name' }. v/h/s = Schritte vorn, hinten, seitlich
+const EIGEN = {
+  slapshot: { pal: { l: '#ffe8d4', h: '#5c5048', H: '#8c8278', T: '#2e2e3a', U: '#4a4a5a', P: '#20202a', q: '#3c4a80', W: '#c8c8c8', C: '#24242e', n: '#eca47c', m: '#a04c40', b: '#ececec', B: '#b4b4bc' },
+    down: ['................', '.....kkkkkk.....', '....kUUCCCCk....', '...kCCCCCCCCk...', '...kUUUUUUUUk...', '...khsssssshk...', '...kwkwkkwkwk...', '...kBbsnnsbBk...', '....kbbmmbbk....', '...kkTbbbbTkk...', '..kTTTTBBTyyTk..', '..kUTTTTTTyyUk..', '..kskTTTTTTksk..', '...kkPPPPPPkk...', '....kPPkkPPk....', '....kqWkkWqk....'],
+    up: ['................', '.....kkkkkk.....', '....kUUCCCCk....', '...kUCCCCCCCk...', '...kCCCCCCCCk...', '...kCCCssCCCk...', '...khhhhhhhhk...', '...kshHhhHhsk...', '....kssssssk....', '...kkTTTTTTkk...', '..kTTTTTTTTTTk..', '..kUTTTTTTTTUk..', '..kskTTTTTTksk..', '...kkPPPPPPkk...', '....kPPkkPPk....', '....kqqkkqqk....'],
+    right: ['................', '.....kkkkkk.....', '....kUUCCCCk....', '...kUCCCCCCCk...', '...kCCCUUUUUUUk.', '...khhhsssssk...', '...khhkkkwkwk...', '...kshBbbsnnnk..', '....ksBbbbmbk...', '....kTTbbbbk....', '...kTTTTTBTTk...', '...kTTTUUTTTk...', '...kTTTssTTTk...', '....kPPPPPPk....', '....kPPPPPPk....', '....kqqWWqqk....'],
+    v: [['....kPPkkqWk....', '....kqWk.kk.....'], ['....kWqkkPPk....', '.....kk.kWqk....']], h: [['....kPPkkqqk....', '....kqqk.kk.....'], ['....kqqkkPPk....', '.....kk.kqqk....']], s: [['...kPPPkkPPk....', '...kqWk..kqWk...'], ['....kPPPPk......', '.....kqWqk......']] }
+};
+function eigen(n, dir, f) { const e = EIGEN[n], side = dir === 'left' || dir === 'right', rows = e[side ? 'right' : dir].slice(); if (f === 1 || f === 2) [rows[14], rows[15]] = e[side ? 's' : dir === 'up' ? 'h' : 'v'][f - 1]; return paint(rows, e.pal); }
 const chars = {};
 function charFrame(spec, dir, f) {
   if (typeof spec === 'string') return art(spec);
   const key = JSON.stringify(spec) + dir + f; if (chars[key]) return chars[key];
   const side = dir === 'left' || dir === 'right', rows = BODY[side ? 'right' : dir].slice();
   if (f === 1) [rows[14], rows[15]] = side ? WALK.r1 : WALK.v1; if (f === 2) [rows[14], rows[15]] = side ? WALK.r2 : WALK.v2;
-  const c = paint(rows, { 1: spec.h || 'e', 2: spec.s || 's', 3: spec.t || 'b', 4: spec.l || 'D', 5: spec.b || 'e', 6: 'k', 7: f === 3 ? 'r' : (spec.s === 'S' ? 'e' : 'S') });
+  const c = spec.eigen ? eigen(spec.eigen, dir, f) : paint(rows, { 1: spec.h || 'e', 2: spec.s || 's', 3: spec.t || 'b', 4: spec.l || 'D', 5: spec.b || 'e', 6: 'k', 7: f === 3 ? 'r' : (spec.s === 'S' ? 'e' : 'S') });
   const q = c.getContext('2d'), p = (x, y, w, h, col) => { q.fillStyle = C[col]; q.fillRect(x, y, w, h); };
   const V = side ? 1 : dir === 'up' ? 2 : 0;
   if (f === 3 && !V) p(7, 8, 2, 1, 'r');
@@ -105,7 +114,7 @@ const HALF = {
 // Mod-Formen: 24x24 (linke Hälfte 12 breit)
 const BIG = {
   rocco: ['..........RR', '.........RRw', '.k......RRwC', '.kR....kRRCC', '.kRR..kRRRRR', '..kRRkRRyyRR', '..kRRRRykyRR', '...kRRRyyyRR', '....kRRRRRRR', '.kkkkkRRkwkw', 'kRRRRkkRRkkk', 'kRwwRRRkRRRR', 'kRwRRRRRkkkk', 'kRRRkRRRRwCC', '.kkRkkRRRwCC', 'kwwkk.kRRwCC', 'kwyk..kRRRww', 'kwwk..kRRRRR', '.kk...kRkkkk', '.....kRRk...', '.....kRRk...', '....kkRRkk..', '...kddkddk..', '...kkkkkkk..'],
-  slapshot: ['......yy..yy', '......yyyyyy', '.....kNNNNNN', '....kNNnNNNN', '....kNkkkNNN', '....kNkRkNNN', '....kNkkkNNk', '.....kNNNNNk', '.k...kNwkwkw', 'kNk..kNkkkkk', 'kNNk..kNNNNN', '.kNNkkkkkkkk', '.kNNkbbbbbbw', '..kNkbbybbbw', '..kkbbyyybbb', '...kbbbybbbb', '...kbbbbbbbb', '...kbNbbbbbb', '....kNbbbbbb', '....kkkkkkkk', '....kddkkddk', '....kNNk....', '....kNNk....', '...kkkkk....'],
+  slapshot: ['......yy..yy', '......yyyyyy', '.....kDDDDDD', '....kDdDDDDD', '....kddddddd', '....kskkkkks', '....kkwRRwkk', '....kskkkkks', '.k..kgwwwsSS', 'ksk.kwwwkwkw', 'kssk.kwwkkkk', '.kDDkkwwwwww', '.kDDkDDwwwww', '..kDkDDDwwww', '..kkDDDDDgww', '...kDDDDDDDg', '...kDDDDDyRR', '...kDDDDDyyy', '....kDDDDDDD', '....kkkkkkkk', '....kdDkkdDk', '....kDDk....', '....kBBk....', '...kgggk....'],
   florian: ['.........yyy', '.......yyywy', '......kwwwww', '.....kwwgwww', '.....kwsssss', '....kwwskyss', '....kwwsssss', '....kwwwssss', 'y...kwwwwsrr', 'y..k.kwwwwww', 'yyyyyykkkkkk', 'y..kkkvvvvvw', 'y.kvvvvvvvvw', '.kvvvvvvvvww', 'kwkvvvvvvvvy', 'kkkvvyvvvvyy', '..kvvvyvvvvy', '..kvvvvyvvvv', '..kvvvvvvvvv', '.kvvvvvvvvvv', '.kvvvvvvvvvv', '.kyyyyyyyyyy', '..kkkkkkkkkk', '............'],
   suicique: ['kkkkkkkkkkkk', 'kwwwwwwwwwww', 'kwkkkwwkwkkk', 'kwwwwwwwwwww', '.kwkkkkkkkkk', '..kwwwwwwwww', '..kwkkkwwwkk', '..kwkRkwwwkR', '..kwkkkwwwkk', '..kwwwwwwwww', 'kk.kwwkkkkkk', 'kgkkwkwkwkwk', 'kgkkwwkkkkkk', '.kgkwwwwwwww', '.kggkkkkkkkk', '..kgkBwBwBwB', '...kkwBwBwBw', '....kBwBwBwB', '....kwBwBwBw', '...kBwBwBwBw', '...kwBwBwBwB', '...kkkkkkkkk', '....kddkkddk', '....kkkkkkkk'],
   leviathan: ['.........cck', '.......cckCC', '...k..kCCCCC', '...kckCCyyCC', '...kcCCykyCC', '....kCCCyyCC', '....kCCCCCCC', '....kCCwkwkw', '.kk..kCkkkkk', 'kCCk.kCCwkwk', 'kCcCk.kCCCCC', '.kCcCkkbbbbb', '..kCcCCbNbNb', '..kkCcCbbbbb', '.kCkkCCbNbNb', 'kCcCkkCbbbbb', 'kCcCCkCCCCCC', '.kCcCCCCccCC', '..kkCCCccCCC', '....kkCCCCCc', '..kkkkkCCCcc', '.kCCCCCCCCCC', '..kccccccccc', '...kkkkkkkkk'],

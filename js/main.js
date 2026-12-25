@@ -93,7 +93,7 @@ function typeName() { return new Promise(res => { let s = ''; const L = push({ d
 function drawTitle() {
   const t = G.tick; for (let y = 0; y < 15; y++) for (let x = 0; x < 20; x++) cx.drawImage(ground(y < 6 ? 'nichts' : y < 8 ? 'wasser' : 'dschungel', (x * 5 + y * 3) % 8, t >> 5 & 1), x * 16, y * 16);
   for (let i = 0; i < 20; i++) cx.drawImage(art(i % 3 ? 'baum' : 'palme'), i * 17 - 6, 112 + (i % 2) * 5); cx.drawImage(art('vapor'), 238, 128 + Math.round(Math.sin(t / 40) * 4), 72, 72); cx.drawImage(logo(), 0, 12);
-  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = (t / 2 + 420 - i * 22) % 440 - 40; cx.drawImage(charFrame(s, 'right', 1 + ((t >> 3) + i) % 2), x, 214); }); text('v1.3  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
+  ctext('Die Suche nach dem Spiel, das es nicht gibt', 98, C.C); const w = [heroLook(), NPC.pfombo.spr, NPC.snatcher.spr, NPC.edge.spr, NPC.fs.spr]; w.forEach((s, i) => { const x = (t / 2 + 420 - i * 22) % 440 - 40; cx.drawImage(charFrame(s, 'right', 1 + ((t >> 3) + i) % 2), x, 214); }); text('v1.4  Kein Soundtrack. Versprochen. ' + (GROB ? 'Zahnrad: Tasten' : '  F: Vollbild'), 6, 231, C.g);
 }
 function render() {
   if (G.mode === 'world' && World.m) World.draw(); else if (G.mode === 'battle' && B) drawBattle(); else if (G.mode === 'title') drawTitle();

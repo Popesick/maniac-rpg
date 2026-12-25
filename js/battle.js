@@ -215,7 +215,7 @@ async function spoils(keys, o) {
 }
 /* ---------- Bosse: je Phase Text und Fähigkeiten ---------- */
 const NPC_BOSS = {
-  slapshot: { h: 'o', t: 'n', l: 'b', f: ['beard:o', 'cap:n', 'badge'] }, florian: { h: 'e', t: 'k', l: 'k', f: ['tie:r', 'glasses', 'badge'] }, leviathan: { h: 'k', t: 'c', l: 'D', f: ['phones:C', 'badge'] },
+  slapshot: { eigen: 'slapshot' }, florian: { h: 'e', t: 'k', l: 'k', f: ['tie:r', 'glasses', 'badge'] }, leviathan: { h: 'k', t: 'c', l: 'D', f: ['phones:C', 'badge'] },
   rocco: { h: 'k', t: 'r', l: 'D', f: ['glasses:C', 'badge', 'stache:k'] }, suicique: { h: 'd', t: 'w', l: 'd', f: ['glasses', 'tie:b', 'badge', 'bald'] }
 };
 const MISG = ['Moment, war das ironisch gemeint? Ohne Smiley?', 'Ich habe nur die Überschrift gelesen und stimme zu!', 'Das verstehe ich jetzt als Kompliment.'];
